@@ -146,33 +146,48 @@ int main() {
     }
 
     while (true) {
-        float dist = get_distance();
-        printf("Dystans: %.1f cm\n", dist);
+        // ODCZYT PILOTA IR
+        if(gpio_get(IR_PIN) == 0){
+            uint_32 cmd = decode_ir();
+            if(cmd != 0){
+                if(cmd == NEC_REPEAT_CODE) cmd = last_valid_cmd;
+                else last_valid_cmd = cmd;
 
-        if (dist <= 0 || dist > 400){
-            continue; // BŁĄD POMIARU
+                if (cmd == CMD_MODE_SWITCH){
+                    drive(0,0); auto_mode = !auto_mode;
+                    gpio_put(LED_PIN, auto_mode); sleep_ms(400);
+                }
+                else if (!auto_mode){
+                    if (cmd == CMD_PRZOD) drive(65, 65);
+                    else if (cmd == CMD_TYL) drive(-65, -65);
+                    else if (cmd == CMD_LEWO) drive(-55, 55);
+                    else if (cmd == CMD_PRAWO) drive(55, -55);
+                    stop_timer = make_timeout_time_ms(250);
+                }
+            }
         }
-        
-
-        if (dist > 0.1 && dist < 25.0) {
-            // PRZESZKODA
-            gpio_put(LED_PIN, 1);
-            
-            drive(0, 0);      
-            sleep_ms(200); // Stop
-            drive(-40, -40);  
-            sleep_ms(400); // Tył
-            drive(50, -50);
-            sleep_ms(400); // Obrót (w prawo)
-            drive(0, 0);      
-            sleep_ms(200); // Stop
-            
-        } else {
-            // DROGA WOLNA
-            gpio_put(LED_PIN, 0);
-            drive(35, 35); 
+        if(!auto_mode){
+            if(absolute_time_diff_us(get_absolute_time(), stop_timer) < 0) drive(0,0);
         }
+        else {
+            // TRYB AUTONOMICZNY
+            float dist = get_distance(TRIG_PIN, ECHO_PIN);
+            float dL = get_distance(TRIG_PIN_LEFT, ECHO_PIN_LEFT);
+            float dR = get_distance(TRIG_PIN_RIGHT, ECHO_PIN_RIGHT);
 
-        sleep_ms(60);
+            if (dist > 0.1 && dist < 30.0) { // Przeszkoda przód
+                drive(0,0); if(smart_sleep(100)) continue;
+                drive(-40,-40); if(smart_sleep(300)) continue;
+                if (dR > dL) drive(50,-50); else drive(-50,50);
+                if(smart_sleep(350)) continue;
+            } else if (dL > 0.1 && dL < 20.0) {
+                drive(45, 25); // Omijaj lewą
+            } else if (dR > 0.1 && dR < 20.0) {
+                drive(25, 45); // Omijaj prawą
+            } else {
+                drive(35, 35); // Jedź prosto
+            }
+            sleep_ms(20);
+        }
     }
 }
