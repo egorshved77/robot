@@ -6,21 +6,36 @@
 #include "hardware/timer.h"
 
 // SILNIK Lewy
-#define L_IN1 10
-#define L_IN2 11
-#define L_PWM 14 
+#define L_IN1 12
+#define L_IN2 13
+#define L_PWM 15
 
 // SILNIK Prawy
-#define R_IN1 12
-#define R_IN2 13
-#define R_PWM 15
+#define R_IN1 10
+#define R_IN2 11
+#define R_PWM 14
+
+//Czujnik IR
+#define IR_PIN 16
+#define LED_PIN 25
 
 // CZUJNIK ŚRODKOWY
 #define TRIG_PIN 4
 #define ECHO_PIN 5
 
-#define LED_PIN 25
+//CZUJNIK LEWY
+#define TRIG_PIN_LEFT 2
+#define ECHO_PIN_LEFT 3
+
+//CZUJNIK PRAWY
+#define TRIG_PIN_RIGHT 6
+#define ECHO_PIN_RIGHT 7
+
 #define PWM_WRAP 12500 
+
+volatile bool auto_mode = false;
+absolute_time_t stop_timer;
+__uint32_t last_valid_cmd = 0;
 
 void motor_init_pin(uint pin) {
     gpio_set_function(pin, GPIO_FUNC_PWM);
