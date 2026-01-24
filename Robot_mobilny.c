@@ -92,24 +92,22 @@ int main() {
     stdio_init_all();
     sleep_ms(2000); // Czas na start USB
 
-    // Inicjalizacja GPIO
-    gpio_init(LED_PIN); gpio_set_dir(LED_PIN, GPIO_OUT);
-    
-    // Silniki (Kierunek)
-    gpio_init(L_IN1); gpio_set_dir(L_IN1, GPIO_OUT);
-    gpio_init(L_IN2); gpio_set_dir(L_IN2, GPIO_OUT);
-    gpio_init(R_IN1); gpio_set_dir(R_IN1, GPIO_OUT);
-    gpio_init(R_IN2); gpio_set_dir(R_IN2, GPIO_OUT);
-    
-    // Czujnik
-    gpio_init(TRIG_PIN); gpio_set_dir(TRIG_PIN, GPIO_OUT);
-    gpio_init(ECHO_PIN); gpio_set_dir(ECHO_PIN, GPIO_IN);
+    // Inicjalizacja pinów
+    uint pins_out[] = {LED_PIN, L_IN1, L_IN2, R_IN1, R_IN2, TRIG_PIN, TRIG_PIN_LEFT, TRIG_PIN_RIGHT};
+    for(int i = 0; i<8; i++){gpio_init(pins_out[i]); gpio_set_dir(pins_out[i], GPIO_OUT);}
 
-    // Silniki (PWM)
+    uint pins_in[] = {ECHO_PIN, ECHO_PIN_LEFT, ECHO_PIN_RIGHT, IR_PIN};
+    for(int i = 0; i<4; i++){gpio_init(pins_in[i]); gpio_set_dir(pins_in[i], GPIO_IN);}
+
+    gpio_pull_up(IR_PIN);
+
+    // Inicjalizacja PWM dla silników
     motor_init_pin(L_PWM);
     motor_init_pin(R_PWM);
+    stop_timer = get_absolute_time();
 
-    printf("Robot gotowy (Wersja 1 czujnik - Tabela Projektowa)\n");
+
+    printf("Robot gotowy (Wersja finalna)\n");
 
     // Mrugnij na start
     for(int i=0; i<3; i++) {
