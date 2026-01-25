@@ -102,6 +102,20 @@ float get_distance(uint trig_pin, uint echo_pin) {
     return (float)absolute_time_diff_us(start, get_absolute_time()) / 58.0f;
 }
 
+// INTELIGENTNA PAUZA (Słucha pilota podczas jazdy auto)
+bool smart_sleep(int ms) {
+    for(int i=0; i < ms/10; i++) {
+        if (gpio_get(IR_PIN) == 0) {
+            uint32_t cmd = decode_ir();
+            if (cmd == CMD_MODE_SWITCH) { 
+                auto_mode = false; drive(0,0); return true; 
+            }
+        }
+        sleep_ms(10);
+    }
+    return false;
+}
+
 int main() {
     stdio_init_all();
     sleep_ms(2000); // Czas na start USB
