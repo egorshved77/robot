@@ -90,32 +90,16 @@ uint32_t decode_ir(){
     }
     return code;
 }
-
-// Funkcja pomiaru odległości
-float get_distance() {
-    // 1. Wyslij impuls
-    gpio_put(TRIG_PIN, 0); 
-    sleep_us(2);
-    gpio_put(TRIG_PIN, 1); 
-    sleep_us(10);
-    gpio_put(TRIG_PIN, 0);
-
-    // 2. Czekaj na start echa (z timeoutem 30ms)
-    absolute_time_t timeout_time = make_timeout_time_ms(30);
-    while (gpio_get(ECHO_PIN) == 0) {
-        if (absolute_time_diff_us(get_absolute_time(), timeout_time) <= 0){
-            return 0.0;
-        }
-    }
-
-    // 3. Mierz czas trwania echa
-    absolute_time_t start_time = get_absolute_time();
-    while (gpio_get(ECHO_PIN) == 1) {
-         if (absolute_time_diff_us(start_time, get_absolute_time()) > 30000) break; 
-    }
-    absolute_time_t end_time = get_absolute_time();
-    
-    return (float)absolute_time_diff_us(start_time, end_time) / 58.0f;
+//funkcja pomiary ofległosci
+float get_distance(uint trig_pin, uint echo_pin) {
+    gpio_put(trig_pin, 0); sleep_us(2);
+    gpio_put(trig_pin, 1); sleep_us(10);
+    gpio_put(trig_pin, 0);
+    absolute_time_t timeout = make_timeout_time_ms(30);
+    while (gpio_get(echo_pin) == 0) if (absolute_time_diff_us(get_absolute_time(), timeout) <= 0) return 0.0;
+    absolute_time_t start = get_absolute_time();
+    while (gpio_get(echo_pin) == 1) if (absolute_time_diff_us(start, get_absolute_time()) > 30000) break; 
+    return (float)absolute_time_diff_us(start, get_absolute_time()) / 58.0f;
 }
 
 int main() {
