@@ -145,17 +145,17 @@ int main() {
 
     while (true) {
         // ODCZYT PILOTA IR
-        if(gpio_get(IR_PIN) == 0){
-            uint_32 cmd = decode_ir();
-            if(cmd != 0){
-                if(cmd == NEC_REPEAT_CODE) cmd = last_valid_cmd;
+            if (gpio_get(IR_PIN) == 0) {
+            uint32_t cmd = decode_ir();
+            if (cmd != 0) {
+                if (cmd == NEC_REPEAT_CODE) cmd = last_valid_cmd;
                 else last_valid_cmd = cmd;
 
-                if (cmd == CMD_MODE_SWITCH){
+                if (cmd == CMD_MODE_SWITCH) {
                     drive(0,0); auto_mode = !auto_mode;
-                    gpio_put(LED_PIN, auto_mode); sleep_ms(400);
-                }
-                else if (!auto_mode){
+                    gpio_put(LED_PIN, auto_mode); sleep_ms(400); 
+                } 
+                else if (!auto_mode) {
                     if (cmd == CMD_PRZOD) drive(65, 65);
                     else if (cmd == CMD_TYL) drive(-65, -65);
                     else if (cmd == CMD_LEWO) drive(-55, 55);
