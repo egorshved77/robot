@@ -5,7 +5,7 @@
 #include "hardware/gpio.h"
 #include "hardware/timer.h"
 
-// --- PINY (Twoja nowa poprawka L<->R) ---
+// --- PINY -
 #define L_IN1 12
 #define L_IN2 13
 #define L_PWM 15 
@@ -26,7 +26,7 @@
 
 #define PWM_WRAP 12500 
 
-// --- KODY PILOTA (Z Twojej działającej wersji) ---
+// KODY PILOTA
 #define CMD_PRZOD       0xe718ff00
 #define CMD_TYL         0xad52ff00
 #define CMD_LEWO        0xf708ff00
@@ -38,9 +38,8 @@ volatile bool auto_mode = false;
 absolute_time_t stop_timer; 
 uint32_t last_valid_cmd = 0;
 
-// ==========================================
 // FUNKCJE POMOCNICZE
-// ==========================================
+
 
 void motor_init_pin(uint pin) {
     gpio_set_function(pin, GPIO_FUNC_PWM);
@@ -65,7 +64,7 @@ void drive(int left_speed, int right_speed) {
     set_motor(R_IN1, R_IN2, R_PWM, right_speed);
 }
 
-// TWÓJ DEKODER IR
+// DEKODER IR
 uint32_t decode_ir() {
     if (gpio_get(IR_PIN) == 1) return 0; 
     absolute_time_t t1 = get_absolute_time();
@@ -113,9 +112,6 @@ float get_distance(uint trig_pin, uint echo_pin) {
     return (float)absolute_time_diff_us(start, get_absolute_time()) / 58.0f;
 }
 
-// ==========================================
-// MAIN
-// ==========================================
 
 int main() {
     stdio_init_all();
@@ -128,7 +124,7 @@ int main() {
     stop_timer = get_absolute_time();
 
     while (true) {
-        // --- CZYTAJ PILOTA ---
+        // CZYTAJ PILOTA 
         if (gpio_get(IR_PIN) == 0) {
             uint32_t cmd = decode_ir();
             if (cmd != 0) {
@@ -153,7 +149,7 @@ int main() {
             if (absolute_time_diff_us(get_absolute_time(), stop_timer) < 0) drive(0,0);
         } 
         else {
-            // --- TRYB AUTO (Twoja logika przeszkód) ---
+            // --- TRYB AUTO 
             float dist = get_distance(TRIG_PIN, ECHO_PIN);
             float dL = get_distance(TRIG_PIN_LEFT, ECHO_PIN_LEFT);
             float dR = get_distance(TRIG_PIN_RIGHT, ECHO_PIN_RIGHT);
