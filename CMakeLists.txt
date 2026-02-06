@@ -34,7 +34,12 @@ project(Robot_mobilny C CXX ASM)
 pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
-add_executable(Robot_mobilny Robot_mobilny.c )
+add_executable(Robot_mobilny 
+    src/main.c
+    src/motor.c
+    src/ir_sensor.c
+    src/ultrasonic.c
+)
 
 pico_set_program_name(Robot_mobilny "Robot_mobilny")
 pico_set_program_version(Robot_mobilny "0.1")
@@ -55,6 +60,7 @@ target_link_libraries(Robot_mobilny
 # Add the standard include files to the build
 target_include_directories(Robot_mobilny PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}
+        ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
 pico_add_extra_outputs(Robot_mobilny)
